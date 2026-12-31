@@ -32,16 +32,71 @@ let estat = {
 
 function carregarEstat() {
   // TODO 1: Llegeix localStorage amb la clau CLAU_ESTAT.
+
+  let dades;
+
+  try {
+    dades = JSON.parse(localStorage.getItem(CLAU_ESTAT)); // error - faltaba el ;
+  }
+  catch (error){
+    console.log("El text desat no és vàlid");
+  }
   // Si no hi ha res o el text no és JSON vàlid, deixa l'estat inicial.
+  
+  if (dades === null || typeof dades !== "object"){
+    return;
+  }
+
   // Valida cada camp abans de copiar-lo a estat:
   // districteActiu (DISTRICTES), prioritatActiva (PRIORITATS),
+  
+  if (DISTRICTES.includes(dades.districteActiu)){
+    estat.districteActiu = dades.districteActiu;
+  }
+  if (PRIORITATS.includes(dades.prioritatActiva)){
+    estat.prioritatActiva = dades.prioritatActiva;
+  }
   // ordreActiu (ORDENACIONS), cerca (text), tornActiu (1, 2 o 3),
+  if (ORDENACIONS.includes(dades.ordreActiu)){
+    estat.ordreActiu = dades.ordreActiu;
+  }
+  if( typeof dades.cerca === "string" ){
+    estat.cerca = dades.cerca; // error - no es estat.tornActiu es cerca.
+  }
+  //Recuperacion de turno
+  if (dades.tema === 1 || dades.tornActiu === 2 || dades.tornActiu === 3){
+    estat.tornActiu = dades.tornActiu;
+  }
   // tema ("nit" o "clar"), enllestides (array), inventari (nombres >= 0
+  if ( dades.tema == "nit" || dades.tema == "clar"){
+    estat.tema = dades.tema;
+  }
   // per a CLAUS_INVENTARI), historial (array) i notes (text).
+  if (Array.isArray(dades.enllestides)){ // error - he escrito enllestida en singular y es en plural
+    estat.enllestides = dades.enllestides;
+  }
+  if (Array.isArray(dades.historial)){
+    estat.historial = dades.historial;
+  }
+  if (typeof dades.notes === "string"){
+    estat.notes = dades.notes;
+  }
+  
+  // Recupero el inventario para comprobar que no sean numeros negativos
+
+  if (dades.inventari){
+    for (const clau of CLAUS_INVENTARI){
+      if (typeof dades.inventari[clau] === "number" && dades.inventari[clau] >= 0){
+        estat.inventari[clau] = dades.inventari[clau];
+      }
+    }
+  }
+  
 }
 
 function desarEstat() {
   // TODO 1: Desa estat a localStorage amb CLAU_ESTAT i JSON.stringify.
+  localStorage.setItem(CLAU_ESTAT, JSON.stringify(estat));
 }
 
 function esEnllestida(id) {
